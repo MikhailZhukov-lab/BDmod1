@@ -1,0 +1,17 @@
+{
+  "name": "bd-mod-project",
+  "version": "1.0.0",
+  "description": "Браузерна система підтримки прийняття рішень для вибору транспортного підрядника. Дані зберігаються не в `localStorage`, а в локальній базі `SQLite`, яку обслуговує вбудований Node.js сервер.",
+  "main": "server.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "better-sqlite3": "^12.8.0"
+  }
+}

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>СППР логістики</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Система підтримки прийняття рішень</p>
+        <h1>Вибір оптимального транспортного підрядника</h1>
+        <p class="hero-text">
+          Браузерна версія СППР для роботи з альтернативами, критеріями та матрицею оцінювання.
+          Аналітичний модуль підтримує кілька стратегій згортки, ваги критеріїв і ранжування альтернатив.
+        </p>
+        <div class="hero-actions">
+          <button type="button" class="primary-btn" id="seed-btn">Заповнити тестовими даними</button>
+          <button type="button" class="ghost-btn" id="reset-btn">Очистити все</button>
+        </div>
+      </div>
+      <aside class="hero-card">
+        <p class="card-label">Бойлерплейт</p>
+        <ul class="mini-list">
+          <li>Статичний SPA без збірки</li>
+          <li>Локальне збереження у `localStorage`</li>
+          <li>CRUD для альтернатив, критеріїв та оцінок</li>
+          <li>Аналітика через патерн Strategy</li>
+        </ul>
+      </aside>
+    </header>
+
+    <main class="dashboard">
+      <section class="panel stats-panel">
+        <div class="stat-card">
+          <span class="stat-label">Підрядники</span>
+          <strong class="stat-value" id="alt-count">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Критерії</span>
+          <strong class="stat-value" id="criteria-count">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Оцінки</span>
+          <strong class="stat-value" id="scores-count">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Сума ваг</span>
+          <strong class="stat-value" id="weights-sum">0</strong>
+        </div>
+      </section>
+
+      <section class="panel two-column">
+        <div class="column">
+          <div class="section-head">
+            <div>
+              <p class="section-kicker">Alternatives</p>
+              <h2>Підрядники</h2>
+            </div>
+          </div>
+          <form id="alternative-form" class="data-form">
+            <input type="hidden" name="id">
+            <label>
+              Назва
+              <input type="text" name="name" placeholder="Наприклад, Транс-Логістик" required>
+            </label>
+            <label>
+              Опис
+              <textarea name="description" rows="4" placeholder="Умови співпраці, сильні сторони, обмеження"></textarea>
+            </label>
+            <div class="actions-row">
+              <button type="submit" class="primary-btn" id="alternative-submit-btn">Додати підрядника</button>
+              <button type="button" class="ghost-btn hidden" id="alternative-cancel-btn">Скасувати редагування</button>
+            </div>
+          </form>
+          <div id="alternatives-list" class="cards-grid empty-state"></div>
+        </div>
+
+        <div class="column">
+          <div class="section-head">
+            <div>
+              <p class="section-kicker">Criteria</p>
+              <h2>Критерії оцінювання</h2>
+            </div>
+          </div>
+          <form id="criterion-form" class="data-form">
+            <input type="hidden" name="id">
+            <label>
+              Назва критерію
+              <input type="text" name="name" placeholder="Наприклад, Вартість" required>
+            </label>
+            <div class="inline-form-row">
+              <label>
+                Тип
+                <select name="type" required>
+                  <option value="minimize">minimize</option>
+                  <option value="maximize">maximize</option>
+                </select>
+              </label>
+              <label>
+                Вага 0..1
+                <input type="number" name="weight" min="0" max="1" step="0.01" value="0.5" required>
+              </label>
+            </div>
+            <label>
+              Опис
+              <textarea name="description" rows="4" placeholder="Що саме описує критерій"></textarea>
+            </label>
+            <div class="actions-row">
+              <button type="submit" class="primary-btn" id="criterion-submit-btn">Додати критерій</button>
+              <button type="button" class="ghost-btn hidden" id="criterion-cancel-btn">Скасувати редагування</button>
+            </div>
+          </form>
+          <div id="criteria-list" class="cards-grid empty-state"></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Evaluations</p>
+            <h2>Внесення оцінок</h2>
+          </div>
+        </div>
+        <form id="evaluation-form" class="data-form evaluation-form">
+          <label>
+            Підрядник
+            <select name="alternativeId" id="evaluation-alternative" required></select>
+          </label>
+          <label>
+            Критерій
+            <select name="criterionId" id="evaluation-criterion" required></select>
+          </label>
+          <label>
+            Значення
+            <input type="number" name="value" step="0.01" placeholder="Наприклад, 4500" required>
+          </label>
+          <button type="submit" class="primary-btn">Зберегти оцінку</button>
+        </form>
+        <div id="scores-table-wrapper" class="table-card"></div>
+      </section>
+
+      <section class="panel">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Decision Matrix</p>
+            <h2>Матриця оцінювання</h2>
+          </div>
+        </div>
+        <div id="matrix-wrapper" class="table-card"></div>
+      </section>
+
+      <section class="panel analytics-panel">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Analytics Engine</p>
+            <h2>Оцінювання альтернатив</h2>
+          </div>
+          <span class="status-badge" id="analytics-status-badge">Адитивна згортка</span>
+        </div>
+
+        <div class="analytics-copy">
+          <p>
+            Перед оцінюванням оберіть стратегію. Для порівнянності різнорідних показників застосовується
+            нормалізація `min-max`, а далі значення передаються в одну з реалізацій патерна GOF Strategy.
+          </p>
+        </div>
+
+        <form id="analytics-form" class="analytics-controls">
+          <label>
+            Стратегія оцінювання
+            <select name="strategy" id="analytics-strategy" required></select>
+          </label>
+          <button type="submit" class="primary-btn">Оцінити альтернативи</button>
+        </form>
+
+        <div id="analytics-feedback" class="analytics-feedback"></div>
+        <div id="analytics-results" class="analytics-results"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

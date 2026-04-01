@@ -1,0 +1,7 @@
+node_modules/
+review_doc/
+review_doc_2/
+report_extracted.txt
+data/
+*.sqlite
+*.sqlite-journal
