@@ -1,40 +1,107 @@
-# СППР логістики
+# Система Підтримки Прийняття Рішень
 
-Браузерна система підтримки прийняття рішень для вибору транспортного підрядника. Дані зберігаються не в `localStorage`, а в локальній базі `SQLite`, яку обслуговує вбудований Node.js сервер.
+Вебзастосунок для вибору оптимального транспортного підрядника за набором критеріїв. Система дозволяє створювати альтернативи, задавати критерії з вагами `0..1`, заповнювати матрицю оцінювання, запускати аналітичний розрахунок і зберігати весь стан у `SQLite`.
 
-## Що є в проєкті
+Репозиторій: `https://github.com/MikhailZhukov-lab/BDmod1`
 
-- CRUD для альтернатив, критеріїв та оцінок
-- ваги критеріїв `0..1`
-- аналітичний модуль зі стратегіями оцінювання
-- автоматичне збереження стану в `SQLite`
-- локальний HTTP сервер на Node.js
+## Можливості
 
-## Структура
+- додавання, редагування і видалення альтернатив;
+- додавання критеріїв із типом `maximize` або `minimize`;
+- задання ваг критеріїв у межах `0..1`;
+- введення оцінок для кожної альтернативи;
+- побудова матриці оцінювання;
+- підтримка трьох стратегій аналізу;
+- ранжування альтернатив;
+- bar diagram для порівняння оцінок;
+- збереження даних у локальній базі `SQLite`.
 
-- `server.js` — HTTP сервер, API `/api/state`, робота з `SQLite`
-- `app.js` — фронтенд-логіка, синхронізація з сервером
-- `index.html` / `styles.css` — інтерфейс
-- `data/logistics-state.sqlite` — файл бази даних, створюється автоматично
+## Технології
 
-## Як запускати
+- `HTML5`
+- `CSS3`
+- `JavaScript`
+- `Node.js`
+- `better-sqlite3`
+- `SQLite`
 
-1. Запустіть `start.bat` або `start.ps1`.
-2. Скрипт підніме локальний сервер на `http://127.0.0.1:8000/` і відкриє застосунок у браузері.
+## Структура проєкту
 
-Якщо хочете стартувати вручну:
+- [index.html](d:\BD Mod Project\index.html) — розмітка інтерфейсу.
+- [styles.css](d:\BD Mod Project\styles.css) — стилі застосунку.
+- [app.js](d:\BD Mod Project\app.js) — bootstrap фронтенду.
+- [server.js](d:\BD Mod Project\server.js) — локальний HTTP сервер і робота з `SQLite`.
+- [src/controllers/appController.js](d:\BD Mod Project\src\controllers\appController.js) — контролер подій і координація роботи застосунку.
+- [src/services/analyticsService.js](d:\BD Mod Project\src\services\analyticsService.js) — аналітичний блок і реалізація `Strategy`.
+- [src/data/store.js](d:\BD Mod Project\src\data\store.js) — клієнтське сховище стану.
+- [src/data/stateRepository.js](d:\BD Mod Project\src\data\stateRepository.js) — обмін даними з API `/api/state`.
+- [src/ui/renderer.js](d:\BD Mod Project\src\ui\renderer.js) — відмальовування інтерфейсу.
+- [src/shared/utils.js](d:\BD Mod Project\src\shared\utils.js) — спільні утиліти.
+- `data/logistics-state.sqlite` — файл бази даних, створюється автоматично.
+
+## Запуск
+
+### Варіант 1
 
 ```powershell
-node server.js
+.\start.bat
 ```
 
-Після цього відкрийте `http://127.0.0.1:8000/`.
+або
+
+```powershell
+.\start.ps1
+```
+
+### Варіант 2
+
+```powershell
+npm install
+npm start
+```
+
+Після запуску відкрий:
+
+```text
+http://127.0.0.1:8000/
+```
 
 ## API
 
-- `GET /api/state` — отримати поточний стан з `SQLite`
-- `PUT /api/state` — повністю зберегти поточний стан у `SQLite`
+- `GET /api/state` — отримання поточного стану застосунку з `SQLite`.
+- `PUT /api/state` — повне збереження поточного стану в `SQLite`.
+
+## База даних
+
+Сервер працює з файлом:
+
+```text
+data/logistics-state.sqlite
+```
+
+Використовуються таблиці:
+
+- `alternatives`
+- `criteria`
+- `evaluations`
+- `app_meta`
+
+## Алгоритми оцінювання
+
+### Адитивна згортка
+
+`Q(Ai) = Σ Wj * Xij`
+
+### Мультиплікативна згортка
+
+`Q(Ai) = Π Xij ^ Wj`
+
+### Обережна стратегія
+
+`Q(Ai) = min(Wj * Xij)`
+
+Перед оцінюванням виконується нормалізація значень методом `min-max` з урахуванням типу критерію.
 
 ## Примітка
 
-Сервер використовує драйвер `better-sqlite3` для стабільної роботи з локальною базою `SQLite`.
+Не відкривай `index.html` через `Live Server` на `127.0.0.1:5500`, якщо хочеш працювати зі `SQLite`. Для коректної роботи застосунок потрібно запускати саме через [server.js](d:\BD Mod Project\server.js), тобто на `http://127.0.0.1:8000/`.
